@@ -1,20 +1,29 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/TheGameratorT/NCPatcher/main/schema/regions.schema.json
 #
-# The overlays New Super Mario Bros. (NTR-A2DE) has, and how far each may
-# grow before it runs into whatever the game placed after it.
+# The overlays and autoload blocks New Super Mario Bros. (NTR-A2DE) has, and
+# how far each may grow before it runs into whatever the game placed after it.
 #
 # This is game knowledge, not project configuration: the same table serves
 # every project built against this game. A project points at it with
 #
 #     targets:
 #       arm9:
-#         region-catalog: ${env.NSMBREF_ROOT}/overlays9.yaml
+#         region-catalog: ${env.NSMBREF_ROOT}/regions9.yaml
 #
-# and overrides any entry by declaring that region itself. An overlay
-# nothing is built into is dropped, so listing them all costs nothing.
+# and overrides any entry by declaring that region itself. A region nothing
+# is built into is dropped, so listing them all costs nothing.
 version: 1
 
 regions:
+  # The game's ITCM code runs from 0x01FF8000 to 0x01FFFFA0, which leaves 96
+  # bytes before ITCM ends at 0x02000000.
+  #
+  # There is no dtcm entry because there is no free DTCM. The game's DTCM data
+  # ends at 0x027E0840, and the main thread's stack takes everything from
+  # there up to the IRQ stack at 0x027E3980.
+  - dest: itcm
+    maxsize: 0x60
+
   - dest: ov0
     maxsize: 0x33C00
   - dest: ov1
